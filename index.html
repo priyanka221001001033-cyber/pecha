@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Our First Date | Mr Pecha 🦉</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=DM+Serif+Display:ital@0;1&family=Playfair+Display:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --paper:#fffaf0;
+  --ink:#553b35;
+  --red:#9c414b;
+  --gold:#b68a52;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  min-height:100vh;
+  padding:24px 12px 30px;
+  background:radial-gradient(ellipse at top,#704b48,#291e22 80%);
+  color:var(--ink);
+  font-family:'Playfair Display',serif;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  overflow-x:hidden;
+}
+
+.ambient{
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.13;
+  background-image:radial-gradient(#fff 1px,transparent 1px);
+  background-size:35px 35px;
+}
+
+.top-note{
+  color:#f4d9cb;
+  font-family:'Caveat',cursive;
+  font-size:25px;
+  margin:0 0 20px;
+  text-align:center;
+}
+
+.top-note small{
+  display:block;
+  font:12px 'Playfair Display',serif;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  opacity:.8;
+  margin-top:5px;
+}
+
+.book-stage{
+  perspective:2200px;
+  width:min(1000px,96vw);
+  height:min(650px,72vh);
+  min-height:500px;
+  position:relative;
+}
+
+.book{
+  position:absolute;
+  inset:0;
+  transform-style:preserve-3d;
+  filter:drop-shadow(0 25px 28px #0008);
+}
+
+.book:before{
+  content:"";
+  position:absolute;
+  left:50%;
+  top:5px;
+  bottom:5px;
+  width:13px;
+  background:linear-gradient(90deg,#bda78c,#f6e9d5,#9b8067);
+  transform:translateX(-50%);
+  z-index:40;
+  border-radius:4px;
+}
+
+.sheet{
+  position:absolute;
+  left:50%;
+  top:0;
+  width:50%;
+  height:100%;
+  transform-origin:left center;
+  transform-style:preserve-3d;
+  transition:transform 1.15s cubic-bezier(.645,.045,.355,1);
+}
+
+.sheet.flipped{
+  transform:rotateY(-180deg);
+}
+
+.face{
+  position:absolute;
+  inset:0;
+  backface-visibility:hidden;
+  -webkit-backface-visibility:hidden;
+  overflow:hidden;
+  border:1px solid #d5c2a6;
+  padding:30px 28px 26px;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  background:
+    linear-gradient(90deg,#e8d9c3 0%,transparent 5%),
+    repeating-linear-gradient(0deg,transparent 0,transparent 29px,#a88c6a12 30px),
+    var(--paper);
+}
+
+.face.front{
+  border-radius:0 9px 9px 0;
+  box-shadow:inset 8px 0 13px #745a4214;
+}
+
+.face.back{
+  transform:rotateY(180deg);
+  border-radius:9px 0 0 9px;
+  background:
+    linear-gradient(270deg,#e8d9c3 0%,transparent 5%),
+    repeating-linear-gradient(0deg,transparent 0,transparent 29px,#a88c6a12 30px),
+    var(--paper);
+}
+
+.face:after{
+  content:"";
+  position:absolute;
+  inset:12px;
+  border:1px solid #b68a5240;
+  pointer-events:none;
+}
+
+.page-content{
+  position:relative;
+  z-index:2;
+  text-align:center;
+  height:100%;
+  min-height:0;
+  overflow:hidden;
+  padding:8px 3px 18px;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:clamp(5px,1.2vh,10px);
+}
+
+.chapter{
+  font-family:'Caveat',cursive;
+  color:var(--red);
+  font-size:22px;
+  flex-shrink:0;
+}
+
+h1,h2{
+  font-family:'DM Serif Display',serif;
+  font-weight:normal;
+}
+
+.page-content h2{
+  font-size:clamp(19px,2.4vw,31px);
+  line-height:1.08;
+  margin:0;
+  color:#68413f;
+  max-width:100%;
+  flex-shrink:0;
+}
+
+.page-content p{
+  max-width:100%;
+  font-size:clamp(10px,1.1vw,14px);
+  line-height:1.42;
+  margin:0;
+  white-space:pre-line;
+  overflow-wrap:anywhere;
+}
+
+.page-content p.story-text{
+  flex:0 1 auto;
+  min-height:0;
+}
+
+.handwriting{
+  font-family:'Caveat',cursive;
+  font-size:clamp(16px,1.8vw,22px)!important;
+  color:#95505a;
+  line-height:1.15!important;
+  flex-shrink:0;
+}
+
+.sticker{
+  display:inline-block;
+  color:var(--red);
+  border:1px solid #c68c8a;
+  padding:4px 12px;
+  border-radius:50%;
+  font-family:'Caveat',cursive;
+  transform:rotate(-5deg);
+}
+
+.page-number{
+  position:absolute;
+  bottom:9px;
+  left:0;
+  right:0;
+  text-align:center;
+  font-family:'Caveat',cursive;
+  color:#a48a72;
+  font-size:16px;
+  z-index:3;
+}
+
+.cover{
+  background:radial-gradient(ellipse at center,#fff6e4,#e9d3b8);
+  border:7px double #aa8056;
+  padding:26px;
+}
+
+.cover .page-content{
+  border:1px solid #b68a52;
+  outline:1px solid #b68a5244;
+  outline-offset:7px;
+  border-radius:4px;
+  padding:10px;
+}
+
+/* COVER TITLE */
+
+.cover h2{
+  font-size:clamp(30px,4.5vw,53px);
+  color:#773e44;
+  font-style:italic;
+}
+
+/* LARGE PHOTO FRAMES */
+
+.photo-frame{
+  position:relative;
+  width:min(330px,96%);
+  height:clamp(150px,29vh,240px);
+  flex:0 1 auto;
+  min-height:110px;
+  background:#f3e7d8;
+  border:7px solid #fff;
+  box-shadow:0 5px 16px #4a30251c;
+  outline:1px solid #d9c4aa;
+  transform:rotate(-1deg);
+  overflow:hidden;
+}
+
+.cover .photo-frame{
+  width:min(330px,96%);
+  height:clamp(150px,29vh,240px);
+}
+
+/* SHOW THE COMPLETE IMAGE WITHOUT CROPPING */
+
+.photo-frame img{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  object-position:center;
+  background:#f3e7d8;
+}
+
+.photo-frame.missing-photo{
+  background:linear-gradient(135deg,#f3e7d8,#ead6c8);
+}
+
+.photo-frame.missing-photo:after{
+  content:"Add your image beside index.html";
+  position:absolute;
+  inset:0;
+  display:grid;
+  place-items:center;
+  padding:10px;
+  text-align:center;
+  color:#9b7d6e;
+  font:16px 'Caveat',cursive;
+}
+
+.photo-actions,.photo-hint{
+  display:none!important;
+}
+
+.open-text{
+  font-family:'Caveat',cursive;
+  font-size:21px;
+  color:#965d57;
+}
+
+.controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:15px;
+  margin-top:25px;
+}
+
+.controls button{
+  border:1px solid #d8b4a1;
+  background:#f9eadd;
+  color:#743f43;
+  border-radius:30px;
+  padding:10px 23px;
+  cursor:pointer;
+  font-family:'Caveat',cursive;
+  font-size:20px;
+  transition:.25s;
+}
+
+.controls button:hover{
+  background:#e9c3b7;
+  transform:translateY(-2px);
+}
+
+.controls button:disabled{
+  opacity:.35;
+  cursor:not-allowed;
+  transform:none;
+}
+
+#counter{
+  color:#f8e7d9;
+  font-family:'Caveat',cursive;
+  font-size:20px;
+  min-width:110px;
+  text-align:center;
+}
+
+.bottom-note{
+  color:#d9bcb0;
+  font-family:'Caveat',cursive;
+  font-size:18px;
+  margin-top:16px;
+  text-align:center;
+}
+
+.heart{
+  position:fixed;
+  z-index:50;
+  color:#d99393;
+  font-size:19px;
+  pointer-events:none;
+  animation:float 5s linear forwards;
+}
+
+@keyframes float{
+  0%{opacity:0;transform:translateY(0) rotate(0)}
+  20%{opacity:.8}
+  100%{opacity:0;transform:translateY(-100vh) rotate(40deg)}
+}
+
+.butterfly{
+  position:fixed;
+  z-index:60;
+  pointer-events:none;
+  font-size:25px;
+  left:50%;
+  top:50%;
+  animation:butterflyFly 4.5s ease-out forwards;
+  filter:drop-shadow(0 2px 3px #50323225);
+}
+
+@keyframes butterflyFly{
+  0%{opacity:0;transform:translate(0,0) scale(.2) rotate(0)}
+  12%{opacity:1}
+  45%{opacity:1;transform:translate(var(--x1),var(--y1)) scale(1.1) rotate(30deg)}
+  80%{opacity:.9;transform:translate(var(--x2),var(--y2)) scale(.8) rotate(-25deg)}
+  100%{opacity:0;transform:translate(var(--x3),var(--y3)) scale(.2) rotate(50deg)}
+}
+
+/* MOBILE RESPONSIVE DESIGN */
+
+@media(max-width:650px){
+
+  body{padding:14px 3px 22px}
+
+  .top-note{
+    font-size:22px;
+    margin-bottom:14px;
+  }
+
+  .book-stage{
+    width:98vw;
+    height:590px;
+    min-height:0;
+  }
+
+  .face{padding:18px 8px 20px}
+  .face:after{inset:7px}
+
+  .page-content{
+    gap:6px;
+    padding:5px 2px 18px;
+  }
+
+  .page-content h2{
+    font-size:clamp(16px,4.2vw,22px);
+    line-height:1.05;
+  }
+
+  .page-content p{
+    font-size:clamp(9px,2.35vw,11px);
+    line-height:1.28;
+  }
+
+  .chapter{font-size:16px}
+
+  .photo-frame{
+    width:96%;
+    height:clamp(125px,23vh,190px);
+    min-height:100px;
+    border-width:4px;
+  }
+
+  .cover .photo-frame{
+    height:clamp(130px,24vh,195px);
+  }
+
+  .handwriting{
+    font-size:clamp(14px,3.6vw,18px)!important;
+  }
+
+  .cover h2{font-size:27px}
+
+  .controls{
+    gap:8px;
+    margin-top:18px;
+  }
+
+  .controls button{
+    padding:8px 15px;
+    font-size:18px;
+  }
+
+  #counter{
+    font-size:17px;
+    min-width:86px;
+  }
+
+  .book:before{width:8px}
+}
+
+@media(max-height:700px) and (min-width:651px){
+  .book-stage{height:560px}
+  .photo-frame{height:150px}
+}
+</style>
+</head>
+
+<body>
+
+<div class="ambient"></div>
+
+<div class="top-note">
+  A little something for Mr Pecha ♡
+  <small>December 8, 2026 · a memory in pages</small>
+</div>
+
+<div class="book-stage">
+  <div class="book" id="book" aria-label="Interactive date scrapbook"></div>
+</div>
+
+<div class="controls">
+  <button id="prev" type="button" disabled>← Previous</button>
+  <span id="counter">Cover ♡</span>
+  <button id="next" type="button">Open →</button>
+</div>
+
+<div class="bottom-note">
+  Turn the pages slowly. Some memories deserve that. 🦋
+</div>
+
+<script>
+
+const pages = [
+
+ {cover:true,chapter:"A story worth keeping",title:"Our First Date",
+  subtitle:"Maybe not for you, but for me, yes.",
+  text:"December 8, 2026",
+  note:"A little story for Mr Pecha 🦉"},
+
+ {chapter:"A little dedication",title:"Before you begin...",
+  text:"I don't know what this day meant to you. Perhaps it was just another ordinary evening. But for me, it became a memory I wanted to keep somewhere safe. So I made this little book. Not because everything was perfect, but because every little thing felt special.",
+  note:"A memory, wrapped in paper and tied with a ribbon."},
+
+ {chapter:"Chapter 01",title:"The Boy Who Came to Kolkata",
+  text:"You came to Kolkata for your friend's wedding. Just another visit, another wedding, another set of plans. Little did I know that this visit would give me one of my favourite memories. I had no idea that December 8 would become a date I would replay in my head.",
+  note:"And then there was you."},
+
+ {chapter:"Chapter 02",title:"A Weekday Became Special",
+  text:"I took my week-off in the middle of the week. And on the afternoon of December 8, I was honestly so sad. I thought you wouldn't meet me. I had almost convinced myself that it wasn't going to happen.",
+  note:"And then you said you would."},
+
+ {chapter:"A little plot twist",title:"The Happiest Afternoon",
+  text:"I cannot explain how quickly my mood changed when you said we would meet. I went from being sad to being ridiculously happy. Maybe you didn't realise it, but my entire afternoon suddenly had a purpose.",
+  note:"One message. A thousand butterflies."},
+
+ {chapter:"Chapter 03",title:"Getting Ready for You",
+  text:"I was in shorts in the afternoon. But when the clock struck five, I got down to business. I wanted to wear a red gown, but I didn't want to make you feel embarrassed. So I chose a white top, black jeans, a blue coat, jhumkas and my bindi.",
+  note:"And obviously, the lipstick."},
+
+ {chapter:"A tiny confession",title:"The Lipstick Situation",
+  text:"I was doing my lipstick and taking my sweet time. I know exactly which part of my face catches your attention the most. And yes, I wanted to look good. Maybe a little extra good. Don't judge me, Mr Pecha!",
+  note:"A little effort never hurt anybody."},
+
+ {chapter:"Chapter 04",title:"Twenty Minutes of Waiting",
+  text:"I was waiting near Dum Dum Metro station. You were twenty minutes late! I kept wondering where you were. Had you seen me from a distance and thought I wasn't good-looking enough? Had something happened? My brain had prepared a hundred different stories.",
+  note:"Meanwhile, the clock kept ticking."},
+
+ {chapter:"Chapter 05",title:"And Then I Saw You",
+  text:"You called. Your name appeared on my phone. Pecha, with that little owl. I turned back to see you. Ufff. My heart started racing so fast. For a second, I genuinely felt like I was watching a dream. There you were. Finally.",
+  note:"I wish I could pause that exact second."},
+
+ {chapter:"Chapter 06",title:"No Fancy Plans. Just You.",
+  text:"You said you couldn't take me to a particular place. I said it was okay, I could walk. And then you started showing me the pictures from your friend's wedding. I was enjoying every bit of it. We walked for more than one and a half hours. No expensive restaurant. No grand arrangements. And yet I was so happy.",
+  note:"The place didn't matter. The company did."},
+
+ {chapter:"Chapter 07",title:"The Oreo Chocolate",
+  text:"You gave me an Oreo chocolate when you came. Such a small thing, right? But it made me notice little qualities in you that reminded me of my father. My father tells me to reduce weight and then gives me chocolates. You somehow reminded me of that same combination of care and teasing.",
+  note:"Chocolate tastes sweeter when it comes with a memory."},
+
+ {chapter:"Chapter 08",title:"The Handbag Incident",
+  text:"My handbag kept slipping while you were showing me the wedding pictures. And then you took it from me and carried it yourself. I was internally screaming. I actually thought, oh my God, what if I kiss him right now? But well, public places exist!",
+  note:"And I was trying very hard to act normal."},
+
+ {chapter:"Chapter 09",title:"That Soft Hand",
+  text:"I offered to take my bag back. You said no, it was okay. Then I gathered a little courage and held your hand. I didn't know what you were thinking. I just wanted to hold it. It was so soft. My heart was pumping like crazy. I don't think you understood what was happening inside my head.",
+  note:"Some moments don't need dialogue."},
+
+ {chapter:"Chapter 10",title:"Where Our Roads Divided",
+  text:"Eventually, we reached a point where our paths went in different directions. You had to go home, and I had to go mine. But we stood there talking for another ten minutes. Neither of us seemed to be in a hurry to end that evening.",
+  note:"Just ten more minutes, please."},
+
+ {chapter:"Chapter 11",title:"Bye, Mr Pecha",
+  text:"At last, I held your hand once again. I really didn't want to leave. Not yet. But I had to. So I said, 'Bye, Mr Pecha,' and started walking away. I wonder if you noticed how difficult it was for me to say that goodbye.",
+  note:"I wasn't ready for the evening to end."},
+
+ {chapter:"Chapter 12",title:"I Turned Back",
+  text:"And then I turned back. And I could see you. You were still standing there. I don't know what was going through your mind. I don't know what you were thinking. But I saw you standing there, and I think that sight will stay with me for a very long time.",
+  note:"That last look. That one last moment."},
+
+ {chapter:"Chapter 13",title:"Not My First, But My Favourite",
+  text:"Let's be honest. This wasn't my first date. It wasn't my first time going out or the first guy I had spoken to. In fact, this was probably the shortest date I have ever had. But it was the best date so far. I won't brag about it or exaggerate it. I just know how happy I felt.",
+  note:"Short in hours. Long in memories."},
+
+ {chapter:"Chapter 14",title:"Thank You, Mr Pecha",
+  text:"I don't know what you think of me. I don't know how you will remember this day. Maybe you will remember some things, maybe you won't. But you seemed like someone special to me. And I will always thank 12th August 2026 for making our paths cross. Thank you for December 8, Mr Pecha.",
+  note:"Some dates end. Some memories stay."}
+
+];
+
+
+/* IMAGE FILENAMES
+   Keep all 18 images in the SAME folder as index.html.
+   The person opening the website does NOT need to upload anything.
+*/
+
+const imageFiles = [
+  "01-cover.jpg",
+  "02-dedication.jpg",
+  "03-kolkata-beginning.jpg",
+  "04-weekday.jpg",
+  "05-happiest-afternoon.jpg",
+  "06-getting-ready.jpg",
+  "07-lipstick.jpg",
+  "08-dum-dum-metro.jpg",
+  "09-turning-around.jpg",
+  "10-our-walk.jpg",
+  "11-oreo-chocolate.jpg",
+  "12-handbag-moment.jpg",
+  "13-holding-hands.jpg",
+  "14-parting-ways.jpg",
+  "15-goodbye.jpg",
+  "16-last-look.jpg",
+  "17-favourite-memory.jpg",
+  "18-thank-you.jpg"
+];
+
+
+const book=document.getElementById('book');
+const sheets=[];
+let current=0;
+const total=Math.ceil(pages.length/2);
+
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g,ch=>({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[ch]));
+}
+
+
+function photoHTML(page,index){
+
+  const src=imageFiles[index] || "your-photo.jpg";
+
+  return `
+    <div class="photo-frame">
+      <img
+        src="${escapeHTML(src)}"
+        alt="${escapeHTML(page.title)}"
+        onerror="this.style.display='none';this.parentElement.classList.add('missing-photo')"
+      >
+    </div>
+  `;
+}
+
+
+function createPage(page,index){
+
+  const content=document.createElement('div');
+  content.className='page-content';
+
+  if(page.cover){
+
+    content.innerHTML=`
+      <div class="chapter">${escapeHTML(page.chapter)}</div>
+
+      <h2>${escapeHTML(page.title)}</h2>
+
+      ${photoHTML(page,index)}
+
+      <p class="handwriting">
+        ${escapeHTML(page.subtitle)}
+      </p>
+
+      <span class="sticker">
+        ♡ ${escapeHTML(page.text)} ♡
+      </span>
+
+      <div class="open-text">
+        ${escapeHTML(page.note)}
+        <br>Open the book →
+      </div>
+    `;
+
+  }else{
+
+    content.innerHTML=`
+      <div class="chapter">${escapeHTML(page.chapter)}</div>
+
+      <h2>${escapeHTML(page.title)}</h2>
+
+      ${photoHTML(page,index)}
+
+      <p class="story-text">
+        ${escapeHTML(page.text)}
+      </p>
+
+      <p class="handwriting">
+        ${escapeHTML(page.note)}
+      </p>
+    `;
+
+  }
+
+  return content;
+}
+
+
+/* Automatically fit story text inside every page */
+
+function fitPageText(){
+
+  document.querySelectorAll('.page-content').forEach(content=>{
+
+    const story=content.querySelector('.story-text');
+
+    if(!story)return;
+
+    const mobile=window.matchMedia('(max-width:650px)').matches;
+
+    let size=mobile?11:14;
+    const minSize=mobile?8:9;
+
+    story.style.fontSize=size+'px';
+    story.style.lineHeight=mobile?'1.28':'1.35';
+
+    let attempts=0;
+
+    while(
+      content.scrollHeight>content.clientHeight &&
+      size>minSize &&
+      attempts<40
+    ){
+
+      size-=0.25;
+      story.style.fontSize=size+'px';
+      attempts++;
+
+    }
+
+  });
+
+}
+
+
+function buildBook(){
+
+  pages.forEach((page,index)=>{
+
+    const sheetIndex=Math.floor(index/2);
+
+    if(!sheets[sheetIndex]){
+
+      const sheet=document.createElement('div');
+      sheet.className='sheet';
+
+      sheet.style.zIndex=String(total-sheetIndex+1);
+
+      const front=document.createElement('div');
+      front.className='face front';
+
+      const back=document.createElement('div');
+      back.className='face back';
+
+      sheet.append(front,back);
+      book.appendChild(sheet);
+
+      sheets[sheetIndex]=sheet;
+
+    }
+
+    const face=(index%2===0)
+      ?sheets[sheetIndex].children[0]
+      :sheets[sheetIndex].children[1];
+
+    if(page.cover){
+      face.classList.add('cover');
+    }
+
+    face.appendChild(createPage(page,index));
+
+    face.insertAdjacentHTML(
+      'beforeend',
+      `<div class="page-number">${index+1}</div>`
+    );
+
+  });
+
+  updateBook();
+
+  requestAnimationFrame(fitPageText);
+
+}
+
+
+function updateBook(){
+
+  sheets.forEach((sheet,index)=>{
+
+    sheet.classList.toggle('flipped',index<current);
+
+    sheet.style.zIndex=String(
+      index<current?index+1:total-index+1
+    );
+
+  });
+
+  document.getElementById('counter').textContent=
+    current===0?'Cover ♡':
+    current===total?'The End ♡':
+    `Pages ${current*2}–${Math.min(current*2+1,pages.length)} / ${pages.length}`;
+
+  document.getElementById('prev').disabled=current===0;
+
+  document.getElementById('next').disabled=current===total;
+
+  document.getElementById('next').textContent=
+    current===0?'Open →':
+    current===total?'Finished ♡':
+    'Next →';
+
+}
+
+
+function nextPage(){
+
+  if(current<total){
+
+    current++;
+
+    updateBook();
+
+    releaseButterflies();
+
+    makeHearts();
+
+  }
+
+}
+
+
+function previousPage(){
+
+  if(current>0){
+
+    current--;
+
+    updateBook();
+
+    releaseButterflies();
+
+  }
+
+}
+
+
+function releaseButterflies(){
+
+  const symbols=['🦋','🦋','🦋','🦋','🦋','🦋'];
+
+  symbols.forEach((symbol,i)=>{
+
+    const el=document.createElement('span');
+
+    el.className='butterfly';
+    el.textContent=symbol;
+
+    const r=(a,b)=>Math.random()*(b-a)+a;
+
+    el.style.setProperty('--x1',`${r(-150,150)}px`);
+    el.style.setProperty('--y1',`${r(-150,70)}px`);
+
+    el.style.setProperty('--x2',`${r(-220,220)}px`);
+    el.style.setProperty('--y2',`${r(-230,100)}px`);
+
+    el.style.setProperty('--x3',`${r(-300,300)}px`);
+    el.style.setProperty('--y3',`${r(-300,150)}px`);
+
+    el.style.left=`${45+Math.random()*10}%`;
+    el.style.top=`${40+Math.random()*20}%`;
+
+    el.style.animationDelay=`${i*.12}s`;
+
+    document.body.appendChild(el);
+
+    setTimeout(()=>el.remove(),4900);
+
+  });
+
+}
+
+
+function makeHearts(){
+
+  for(let i=0;i<3;i++){
+
+    const heart=document.createElement('div');
+
+    heart.className='heart';
+
+    heart.textContent=['♡','♥','✧'][i];
+
+    heart.style.left=(30+Math.random()*40)+'%';
+
+    heart.style.top='85%';
+
+    heart.style.animationDelay=(i*.2)+'s';
+
+    document.body.appendChild(heart);
+
+    setTimeout(()=>heart.remove(),5500);
+
+  }
+
+}
+
+
+/* Navigation */
+
+document.getElementById('next').addEventListener('click',nextPage);
+
+document.getElementById('prev').addEventListener('click',previousPage);
+
+
+/* Refit text if the browser size changes */
+
+window.addEventListener('resize',()=>{
+  requestAnimationFrame(fitPageText);
+});
+
+
+/* Keyboard navigation */
+
+document.addEventListener('keydown',event=>{
+
+  if(event.key==='ArrowRight')nextPage();
+
+  if(event.key==='ArrowLeft')previousPage();
+
+});
+
+
+/* Mobile swipe navigation */
+
+let touchStart=0;
+
+document.querySelector('.book-stage').addEventListener('touchstart',event=>{
+
+  touchStart=event.changedTouches[0].screenX;
+
+},{passive:true});
+
+
+document.querySelector('.book-stage').addEventListener('touchend',event=>{
+
+  const diff=event.changedTouches[0].screenX-touchStart;
+
+  if(diff < -50)nextPage();
+
+  if(diff > 50)previousPage();
+
+},{passive:true});
+
+
+/* Start the scrapbook */
+
+buildBook();
+
+setTimeout(releaseButterflies,500);
+
+</script>
+
+</body>
+</html>
